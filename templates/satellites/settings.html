@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Settings{% endblock %}
+{% block content %}<div class="page-title"><div><h1>Settings</h1><div class="sub">Simulation control, simulated operating conditions and administration shortcuts</div></div></div>
+<div class="row g-3">
+<div class="col-lg-5"><div class="sg-card mb-3"><div class="card-h"><i class="bi bi-play-circle"></i><h6>Simulation control</h6></div><div class="card-b">
+<p class="small text-muted">The simulation advances only while it is running <b>and</b> a browser tab (or <code>manage.py simulation run</code>) is ticking it. Speed multiplies orbit / thermal / battery time.</p>
+<div class="d-flex align-items-center gap-3 mb-2"><span class="pill {% if state.is_running %}lvl-ok{% else %}lvl-warn{% endif %}"><span class="dot"></span>{% if state.is_running %}Running{% else %}Paused{% endif %}</span><span class="mono">{{ state.speed|floatformat:0 }}x</span><span class="small text-muted mono">clock {{ state.sim_clock|date:"Y-m-d H:i:s" }} UTC</span></div>
+{% if caps.control_simulation %}<div class="d-flex gap-2"><button class="btn btn-primary" id="sTog">{% if state.is_running %}Stop{% else %}Start{% endif %} simulation</button>
+<select class="form-select" id="sSpeed" style="width:110px">{% for sp in speeds %}<option value="{{ sp }}" {% if sp == state.speed|floatformat:0 %}selected{% endif %}>{{ sp }}x</option>{% endfor %}</select></div>
+{% else %}<div class="alert alert-info small mb-0">Your role cannot change the simulation.</div>{% endif %}</div></div>
+<div class="sg-card"><div class="card-h"><i class="bi bi-tools"></i><h6>Administration</h6></div><div class="card-b d-grid gap-2">
+<a class="btn btn-ghost text-start" href="{% url 'satellites:list' %}"><i class="bi bi-satellite me-2"></i>Satellites {% if caps.manage_satellites %}(add / edit / delete){% else %}(view){% endif %}</a>
+<a class="btn btn-ghost text-start" href="{% url 'ground_station:overview' %}"><i class="bi bi-broadcast-pin me-2"></i>Ground stations</a>
+{% if caps.manage_users %}<a class="btn btn-ghost text-start" href="{% url 'user_list' %}"><i class="bi bi-people me-2"></i>Users &amp; roles</a><a class="btn btn-ghost text-start" href="{% url 'activity_log' %}"><i class="bi bi-clock-history me-2"></i>Activity log</a>{% endif %}
+<a class="btn btn-ghost text-start" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i>My profile</a></div></div></div>
+<div class="col-lg-7"><div class="sg-card"><div class="card-h"><i class="bi bi-lightning-charge"></i><h6>Simulated operating conditions (fault injection)</h6></div><div class="card-b">
+<p class="small text-muted">Inject a fault to see telemetry drift, ML anomaly detection and alerts react. Recover with commands (e.g. <i>Restart power subsystem</i> clears solar / load / thermal faults, <i>Restart communication</i> clears link faults, <i>Reboot</i> clears everything).</p>
+<div class="table-responsive"><table class="table table-sg"><thead><tr><th>Satellite</th><th>Current condition</th><th>Set condition</th></tr></thead><tbody>
+{% for s in satellites %}<tr><td><b>{{ s.satellite_id }}</b></td><td><span class="pill {% if s.scenario == 'NOMINAL' %}lvl-ok{% else %}lvl-warn{% endif %}">{{ s.get_scenario_display }}</span></td>
+<td>{% if caps.control_simulation and s.status != 'OFFLINE' %}<form method="post" action="{% url 'satellites:scenario' s.pk %}" class="d-flex gap-2">{% csrf_token %}<select name="scenario" class="form-select form-select-sm">{% for v, l in scenarios %}<option value="{{ v }}" {% if v == s.scenario %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="btn btn-sm btn-outline-primary">Apply</button></form>{% else %}<span class="text-muted small">—</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div></div></div></div>{% endblock %}
+{% block extra_js %}<script>
+const t=document.getElementById("sTog"), sp=document.getElementById("sSpeed");
+if(t){t.onclick=async()=>{try{await SG.post("/telemetry/api/sim/",{action:t.textContent.trim().startsWith("Stop")?"stop":"start"});location.reload()}catch(e){SG.toast(e.message,"error")}};
+sp.onchange=async()=>{try{await SG.post("/telemetry/api/sim/",{action:"speed",speed:sp.value});SG.toast("Speed set to "+sp.value+"x","success")}catch(e){SG.toast(e.message,"error")}}}
+</script>{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}My profile{% endblock %}
+{% block content %}<div class="page-title"><div><h1>My profile</h1><div class="sub">Account details and recent activity</div></div>
+<div><a class="btn btn-primary" href="{% url 'profile_edit' %}"><i class="bi bi-pencil"></i> Edit profile</a> <a class="btn btn-ghost" href="{% url 'password_change' %}"><i class="bi bi-key"></i> Change password</a></div></div>
+<div class="row g-3"><div class="col-lg-5"><div class="sg-card"><div class="card-h"><i class="bi bi-person-badge"></i><h6>Account</h6></div><div class="card-b">
+<table class="table table-sg"><tr><td class="text-muted">Username</td><td>{{ user.username }}</td></tr><tr><td class="text-muted">Name</td><td>{{ user.get_full_name|default:"—" }}</td></tr>
+<tr><td class="text-muted">E-mail</td><td>{{ user.email|default:"—" }}</td></tr><tr><td class="text-muted">Role</td><td><span class="pill lvl-info">{{ user.profile.get_role_display }}</span></td></tr>
+<tr><td class="text-muted">Organisation</td><td>{{ user.profile.organization|default:"—" }}</td></tr><tr><td class="text-muted">Phone</td><td>{{ user.profile.phone|default:"—" }}</td></tr>
+<tr><td class="text-muted">Joined</td><td>{{ user.date_joined|date:"Y-m-d" }}</td></tr></table>
+{% if user.profile.bio %}<p class="mt-2 text-muted">{{ user.profile.bio }}</p>{% endif %}</div></div></div>
+<div class="col-lg-7"><div class="sg-card"><div class="card-h"><i class="bi bi-clock-history"></i><h6>Recent activity</h6></div>
+<div class="table-responsive"><table class="table table-sg"><thead><tr><th>Time (UTC)</th><th>Action</th><th>Detail</th></tr></thead><tbody>
+{% for a in recent %}<tr><td class="mono">{{ a.timestamp|date:"m-d H:i:s" }}</td><td><span class="pill lvl-info">{{ a.action }}</span></td><td>{{ a.detail }}</td></tr>{% empty %}<tr><td colspan="3" class="empty">No activity yet.</td></tr>{% endfor %}
+</tbody></table></div></div></div></div>{% endblock %}

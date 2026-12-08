@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Delete station{% endblock %}
+{% block content %}<div class="sg-card" style="max-width:560px"><div class="card-b"><h5>Delete {{ station.code }}?</h5><p class="text-muted">The ground station is removed from SQLite. Historic communication logs in MongoDB are kept.</p>
+<form method="post">{% csrf_token %}<button class="btn btn-danger">Delete station</button> <a class="btn btn-ghost" href="{% url 'ground_station:overview' %}">Cancel</a></form></div></div>{% endblock %}

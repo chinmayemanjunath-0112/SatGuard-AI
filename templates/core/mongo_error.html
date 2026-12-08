@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}MongoDB unavailable{% endblock %}
+{% block content %}<div class="sg-card mx-auto" style="max-width:760px"><div class="card-b py-4"><div class="text-center"><i class="bi bi-database-x display-4 text-danger"></i><h4 class="mt-3">MongoDB is not reachable</h4></div>
+<p class="text-muted mt-3">SatGuard AI stores telemetry, AI analysis, chat history and event logs in MongoDB. The page you requested needs it.</p>
+<ol class="text-muted"><li>Start MongoDB: install MongoDB Community Server and start the <b>MongoDB</b> Windows service (or run <code>mongod</code>).</li>
+<li>Or use MongoDB Atlas: put its connection string in <code>MONGODB_URI</code> inside <code>.env</code>, then restart <code>run.bat</code>.</li>
+<li>Check the URI and that nothing blocks port 27017.</li></ol>
+<div class="alert alert-danger small mono mb-3">{{ detail }}</div>
+<div class="text-center"><a class="btn btn-primary" href="">Retry</a> <a class="btn btn-ghost" href="{% url 'satellites:list' %}">Satellite list (works without MongoDB)</a></div></div></div>{% endblock %}

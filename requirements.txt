@@ -1,0 +1,11 @@
+# SatGuard AI - tested with Python 3.11-3.13 (Windows 11 / Linux)
+Django>=5.0,<5.3
+pymongo>=4.6,<5
+python-dotenv>=1.0
+numpy>=1.26
+scikit-learn>=1.4
+joblib>=1.3
+reportlab>=4.0
+# In-memory MongoDB replacement: used by the automated tests and by scripts/run_demo_inmemory.py
+# (so the project can be demonstrated and tested without installing MongoDB).
+mongomock>=4.1

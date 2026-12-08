@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load static %}{% block title %}Command Center{% endblock %}
+{% block content %}
+<div class="page-title"><div><h1>Command Center</h1><div class="sub">Target: <b class="mono">{{ sat.satellite_id }}</b> {{ sat.name }} · <span class="text-warning">commands act on the simulated satellite only</span></div></div>
+{% if not caps.execute_commands %}<span class="pill lvl-warn"><i class="bi bi-lock"></i> Read-only: your role cannot send commands</span>{% endif %}</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-4"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-hdd-network"></i><h6>Live satellite state</h6><span class="ms-auto live-dot"></span></div><div class="card-b" id="statePanel" data-sat="{{ sat.pk }}" data-sid="{{ sat.satellite_id }}"><div class="empty">Loading…</div></div></div></div>
+  <div class="col-lg-8"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-terminal"></i><h6>Available commands</h6></div><div class="card-b">
+    {% for group, items in groups.items %}<div class="small text-muted text-uppercase mb-2 mt-2" style="letter-spacing:1px;font-size:.66rem">{{ group }}</div>
+    <div class="row g-2">{% for c in items %}<div class="col-md-6 col-xl-4"><button class="cmd-btn {% if c.danger %}danger{% endif %}" data-cmd="{{ c.type }}" data-label="{{ c.label }}" data-danger="{{ c.danger|yesno:'1,0' }}" data-desc="{{ c.desc }}" {% if not caps.execute_commands %}disabled title="Your role cannot send commands"{% endif %}>
+      <i class="bi {{ c.icon }}"></i><span><b class="small">{{ c.label }}</b><small>{{ c.desc }}</small></span></button></div>{% endfor %}</div>{% endfor %}</div></div></div>
+</div>
+<div class="sg-card"><div class="card-h"><i class="bi bi-clock-history"></i><h6>Command history &amp; execution log</h6></div>
+<div class="card-b border-bottom" style="border-color:var(--border)!important"><form class="row g-2" method="get">
+<div class="col-md-2"><select class="form-select form-select-sm" name="satellite"><option value="">All satellites</option>{% for s in satellites %}<option value="{{ s.satellite_id }}" {% if f.satellite == s.satellite_id %}selected{% endif %}>{{ s.satellite_id }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><select class="form-select form-select-sm" name="status"><option value="">Any status</option>{% for v, l in statuses %}<option value="{{ v }}" {% if f.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><input type="date" class="form-control form-control-sm" name="from" value="{{ f.from }}" title="From date"></div><div class="col-md-2"><input type="date" class="form-control form-control-sm" name="to" value="{{ f.to }}" title="To date"></div>
+<div class="col-md-3"><input class="form-control form-control-sm" name="q" value="{{ f.q }}" placeholder="Search command, result, operator"></div><div class="col-md-1"><button class="btn btn-sm btn-primary w-100">Filter</button></div></form></div>
+<div class="table-responsive"><table class="table table-sg table-hover"><thead><tr><th>Issued (UTC)</th><th>Satellite</th><th>Command</th><th>Operator</th><th>Status</th><th>Executed</th><th>Result</th></tr></thead><tbody id="histBody">
+{% for c in page %}<tr><td class="mono small">{{ c.issued_at|date:"m-d H:i:s" }}</td><td class="mono">{{ c.satellite.satellite_id }}</td><td>{{ c.get_command_type_display }}</td><td>{{ c.issued_by.username|default:"—" }}</td><td><span class="pill st-{{ c.status }}">{{ c.get_status_display }}</span></td><td class="mono small">{{ c.executed_at|date:"H:i:s"|default:"—" }}</td><td class="small">{{ c.result_message }}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty">No commands match.</td></tr>{% endfor %}</tbody></table></div></div>{% include "partials/pagination.html" %}
+
+<div class="modal fade" id="confirmModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title"><i class="bi bi-shield-exclamation text-warning me-2"></i>Confirm command</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body"><p>Send <b id="cmLabel"></b> to <b class="mono">{{ sat.satellite_id }}</b>?</p><p class="small text-muted" id="cmDesc"></p><div class="alert alert-warning small d-none" id="cmWarn"><i class="bi bi-exclamation-triangle"></i> This command changes the simulated satellite's operating state or interrupts subsystems.</div>
+<div class="small text-muted">Operator: <b>{{ user.username }}</b> ({{ user_role|title }}) · simulated environment</div></div>
+<div class="modal-footer"><button class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" id="cmGo"><span class="spinner-border spinner-border-sm d-none"></span> Execute</button></div></div></div></div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/commands.js' %}"></script>{% endblock %}

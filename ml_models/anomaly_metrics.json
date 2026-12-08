@@ -1,0 +1,92 @@
+{
+  "thresholds": {
+    "POWER": 0.735600079250372,
+    "THERMAL": 0.6828288458765017,
+    "COMM": 0.7409763457225453,
+    "ATTITUDE": 0.7152784431748177
+  },
+  "features": [
+    "battery_voltage",
+    "battery_pct",
+    "battery_rate_pct_min",
+    "current_a",
+    "power_consumption_w",
+    "solar_power_w",
+    "in_eclipse",
+    "temp_internal",
+    "temp_external",
+    "temp_battery",
+    "signal_residual_db",
+    "snr_db",
+    "station_elevation_deg",
+    "roll",
+    "pitch",
+    "yaw",
+    "angular_velocity"
+  ],
+  "subsystem_features": {
+    "POWER": [
+      "battery_voltage",
+      "battery_pct",
+      "battery_rate_pct_min",
+      "current_a",
+      "power_consumption_w",
+      "solar_power_w",
+      "in_eclipse"
+    ],
+    "THERMAL": [
+      "temp_internal",
+      "temp_external",
+      "temp_battery",
+      "power_consumption_w",
+      "in_eclipse"
+    ],
+    "COMM": [
+      "signal_residual_db",
+      "snr_db",
+      "station_elevation_deg"
+    ],
+    "ATTITUDE": [
+      "roll",
+      "pitch",
+      "yaw",
+      "angular_velocity"
+    ]
+  },
+  "threshold": 0.5,
+  "z_thresholds": {
+    "battery_voltage": 5.334,
+    "battery_pct": 8.384,
+    "battery_rate_pct_min": 6.872,
+    "current_a": 3.879,
+    "power_consumption_w": 3.851,
+    "solar_power_w": 3.339,
+    "temp_internal": 3.934,
+    "temp_external": 4.896,
+    "temp_battery": 3.67,
+    "signal_residual_db": 3.015,
+    "roll": 4.519,
+    "pitch": 4.493,
+    "yaw": 4.534,
+    "angular_velocity": 1.185
+  },
+  "metrics": {
+    "precision": 0.9217,
+    "recall": 0.9963,
+    "f1": 0.9575,
+    "false_alarm_rate": 0.0,
+    "recall_by_fault": {
+      "POWER_FAULT": 1.0,
+      "LOAD_SPIKE": 0.986,
+      "THERMAL_FAULT": 1.0,
+      "COMM_FAULT": 1.0,
+      "ATTITUDE_FAULT": 1.0
+    },
+    "train_samples": 16560,
+    "validation_samples": 5520,
+    "fault_samples": 4800,
+    "seed": 42
+  },
+  "trained_at": "2026-12-05T05:26:25.430244+00:00",
+  "version": "20261205052625"
+}

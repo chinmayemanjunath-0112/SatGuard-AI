@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Delete satellite{% endblock %}
+{% block content %}<div class="sg-card" style="max-width:560px"><div class="card-b"><h5>Delete {{ sat.satellite_id }}?</h5><p class="text-muted">Removes the satellite, its subsystem configuration, commands and alerts from SQLite. Missions assigned to it must be removed first. Telemetry in MongoDB is kept.</p>
+<form method="post">{% csrf_token %}<button class="btn btn-danger">Delete satellite</button> <a class="btn btn-ghost" href="{% url 'satellites:detail' sat.pk %}">Cancel</a></form></div></div>{% endblock %}

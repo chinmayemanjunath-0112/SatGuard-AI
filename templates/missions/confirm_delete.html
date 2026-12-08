@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Delete mission{% endblock %}
+{% block content %}<div class="sg-card" style="max-width:560px"><div class="card-b"><h5>Delete {{ mission.code }}?</h5><p class="text-muted">The mission and its assignments are removed. Telemetry and alerts are not affected.</p>
+<form method="post">{% csrf_token %}<button class="btn btn-danger">Delete mission</button> <a class="btn btn-ghost" href="{% url 'missions:detail' mission.pk %}">Cancel</a></form></div></div>{% endblock %}

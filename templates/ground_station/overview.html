@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load static %}{% block title %}Ground Station{% endblock %}
+{% block content %}
+<div class="page-title"><div><h1>Ground Station Simulation</h1><div class="sub"><span class="pill lvl-warn" style="font-size:.62rem">SIMULATED LINK</span> geometry computed from the simulated orbit; link budget is a model, not a real RF measurement.</div></div>
+<div class="d-flex gap-2 align-items-center flex-wrap"><select class="form-select form-select-sm" id="selStation" style="width:auto">{% for s in stations %}<option value="{{ s.code }}" {% if station and s.pk == station.pk %}selected{% endif %}>{{ s.code }} – {{ s.name }}</option>{% endfor %}</select>
+{% if caps.manage_stations %}<a class="btn btn-sm btn-primary" href="{% url 'ground_station:create' %}"><i class="bi bi-plus-lg"></i> Add station</a>{% if station %}<a class="btn btn-sm btn-ghost" href="{% url 'ground_station:update' station.pk %}"><i class="bi bi-pencil"></i> Edit</a><a class="btn btn-sm btn-ghost" href="{% url 'ground_station:delete' station.pk %}"><i class="bi bi-trash"></i></a>{% endif %}{% endif %}</div></div>
+{% if not station or not sat %}<div class="sg-card"><div class="card-b empty">{% if not station %}No ground stations exist yet.{% else %}No satellite selected.{% endif %}</div></div>
+{% else %}
+<div class="row g-3" id="gsRoot" data-sat="{{ sat.satellite_id }}" data-station="{{ station.code }}">
+  <div class="col-xl-8"><div class="sg-card"><div class="card-h"><i class="bi bi-globe-asia-australia"></i><h6>Ground track &amp; station</h6><span class="ms-auto small text-muted mono" id="simClock"></span></div><div class="card-b"><div class="map2d"><canvas id="gsMap"></canvas></div>
+    <div class="small text-muted mt-2">Cyan line: predicted ground track for the next pass · dashed circle: visibility footprint · triangle: station · dot: satellite.</div></div></div></div>
+  <div class="col-xl-4"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-bullseye"></i><h6>Antenna pointing</h6></div><div class="card-b text-center"><canvas id="polar" width="300" height="300" style="max-width:100%"></canvas>
+    <div class="d-flex justify-content-around mt-2"><div><div class="small text-muted">Azimuth</div><div class="mono fs-5" id="gAz">—</div></div><div><div class="small text-muted">Elevation</div><div class="mono fs-5" id="gEl">—</div></div><div><div class="small text-muted">Range</div><div class="mono fs-5" id="gRg">—</div></div></div></div></div></div>
+  <div class="col-xl-4"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-broadcast-pin"></i><h6>Link status</h6><span class="ms-auto pill" id="gPill">—</span></div><div class="card-b small" id="gStatus"></div></div></div>
+  <div class="col-xl-4"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-clock"></i><h6>Communication windows</h6></div><div class="card-b small" id="gWin"></div></div></div>
+  <div class="col-xl-4"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-calendar3"></i><h6>Next passes (24 h)</h6></div><div class="table-responsive"><table class="table table-sg mb-0"><thead><tr><th>AOS</th><th>Dur</th><th>Max el</th></tr></thead><tbody id="gPasses"></tbody></table></div></div></div>
+  <div class="col-12"><div class="sg-card"><div class="card-h"><i class="bi bi-journal-text"></i><h6>Connection history &amp; communication logs</h6></div><div class="table-responsive"><table class="table table-sg mb-0"><thead><tr><th>Time (UTC)</th><th>Satellite</th><th>Station</th><th>Event</th><th>Elev.</th><th>Signal</th><th>Message</th></tr></thead><tbody id="gLogs"></tbody></table></div></div></div>
+</div>{% endif %}
+{% endblock %}
+{% block extra_js %}{% if station and sat %}<script src="{% static 'js/map2d.js' %}"></script><script src="{% static 'js/ground.js' %}"></script>{% endif %}{% endblock %}

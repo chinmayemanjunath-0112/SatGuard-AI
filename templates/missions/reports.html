@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load static %}{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-title"><div><h1>Reports &amp; analytics</h1><div class="sub">Computed only from stored (simulated) telemetry, alerts and commands.</div></div></div>
+<div class="sg-card mb-3"><div class="card-b"><form class="row g-2 align-items-end" id="repForm" method="get">
+  <div class="col-md-3"><label class="form-label small">Satellite</label><select class="form-select" name="satellite" id="repSat">{% for s in all_satellites %}<option value="{{ s.satellite_id }}" {% if sat and s.pk == sat.pk %}selected{% endif %}>{{ s.satellite_id }} – {{ s.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><label class="form-label small">Report</label><select class="form-select" name="type" id="repType"><option value="daily" {% if kind == 'daily' %}selected{% endif %}>Daily</option><option value="weekly" {% if kind == 'weekly' %}selected{% endif %}>Weekly</option></select></div>
+  <div class="col-md-3"><label class="form-label small">Date (UTC)</label><input type="date" class="form-control" name="date" id="repDate" value="{{ day|date:'Y-m-d' }}"></div>
+  <div class="col-md-4 d-flex gap-2"><button class="btn btn-primary">Generate</button><a class="btn btn-ghost" id="lnkCsv"><i class="bi bi-filetype-csv"></i> CSV</a><a class="btn btn-ghost" id="lnkPdf"><i class="bi bi-file-earmark-pdf"></i> PDF</a></div></form>
+  <div class="small text-muted mt-2">Window: <span class="mono">{{ start|date:"Y-m-d H:i" }} → {{ end|date:"Y-m-d H:i" }} UTC</span></div></div></div>
+<div id="mRoot" data-url="{% url 'missions:api_report' %}">{% include "missions/_metrics.html" %}</div>
+<div class="sg-card mt-3"><div class="card-h"><i class="bi bi-arrow-left-right"></i><h6>Compare missions</h6></div><div class="card-b">
+  <div class="row g-2 mb-3"><div class="col-md-4"><select class="form-select" id="cmpA">{% for m in missions %}<option value="{{ m.pk }}" {% if ma == m.pk|stringformat:"s" %}selected{% endif %}>{{ m.code }} – {{ m.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-4"><select class="form-select" id="cmpB">{% for m in missions %}<option value="{{ m.pk }}" {% if mb == m.pk|stringformat:"s" %}selected{% elif not mb and forloop.counter == 2 %}selected{% endif %}>{{ m.code }} – {{ m.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-4"><button class="btn btn-primary" id="btnCmp">Compare</button></div></div><div id="cmpOut" class="table-responsive"><div class="text-muted small">Pick two missions and press Compare.</div></div></div></div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/missions.js' %}"></script>{% endblock %}

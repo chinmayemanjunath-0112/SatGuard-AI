@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load satguard %}{% block title %}Satellite fleet{% endblock %}
+{% block content %}<div class="page-title"><div><h1>Satellite fleet</h1><div class="sub">Configuration and simulated state of every satellite</div></div>
+{% if caps.manage_satellites %}<a class="btn btn-primary" href="{% url 'satellites:create' %}"><i class="bi bi-plus-lg"></i> Add satellite</a>{% endif %}</div>
+<div class="sg-card"><div class="table-responsive"><table class="table table-sg table-hover"><thead><tr><th>Satellite</th><th>State</th><th>Mode</th><th>Orbit</th><th>Health</th><th>Last telemetry</th><th></th></tr></thead><tbody>
+{% for s in satellites %}<tr><td><a href="{% url 'satellites:detail' s.pk %}"><b>{{ s.name }}</b></a><div class="mono small text-muted">{{ s.satellite_id }}</div></td>
+<td><span class="pill {{ s.level_cached|lvl }}"><span class="dot"></span>{{ s.level_cached|level_label }}</span></td>
+<td>{{ s.get_operating_mode_display }}{% if s.power_saving %} · power saving{% endif %}</td><td class="mono small">{{ s.altitude_km|floatformat:0 }} km · {{ s.inclination_deg|floatformat:1 }}°</td>
+<td class="mono">{% if s.status == 'OFFLINE' %}—{% else %}{{ s.health_score|floatformat:0 }}{% endif %}</td><td class="mono small">{{ s.last_telemetry_at|date:"m-d H:i:s"|default:"—" }}</td>
+<td class="text-end"><a class="btn btn-sm btn-ghost" href="{% url 'satellites:detail' s.pk %}">Details</a>{% if caps.manage_satellites %} <a class="btn btn-sm btn-ghost" href="{% url 'satellites:update' s.pk %}"><i class="bi bi-pencil"></i></a> <a class="btn btn-sm btn-ghost text-danger" href="{% url 'satellites:delete' s.pk %}"><i class="bi bi-trash"></i></a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty">No satellites. Run <code>python manage.py seed_demo_data</code>{% if caps.manage_satellites %} or add one.{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

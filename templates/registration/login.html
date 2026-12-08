@@ -1,0 +1,11 @@
+{% extends "registration/base_auth.html" %}{% load satguard %}
+{% block content %}
+<h5 class="mb-3">Ground station sign-in</h5>
+<form method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+  {% if form.errors %}<div class="alert alert-danger">Invalid username or password.</div>{% endif %}
+  <div class="mb-3"><label class="form-label" for="id_username">Username</label>{{ form.username|bs }}</div>
+  <div class="mb-3"><label class="form-label" for="id_password">Password</label>{{ form.password|bs }}</div>
+  <button class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right"></i> Sign in</button>
+</form>
+<div class="d-flex justify-content-between mt-3 small"><a href="{% url 'password_reset' %}">Forgot password?</a><a href="{% url 'register' %}">Create account</a></div>
+{% endblock %}

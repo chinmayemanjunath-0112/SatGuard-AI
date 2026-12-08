@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load static %}{% block title %}AI Analysis{% endblock %}
+{% block content %}
+<div class="page-title"><div><h1>AI Health Analysis &amp; Assistant</h1><div class="sub">Isolation Forest anomaly detection on simulated telemetry · SATGUARD AI ASSISTANT</div></div>
+<ul class="nav nav-pills gap-1" id="aiTabs"><li class="nav-item"><button class="nav-link {% if tab == 'health' %}active{% endif %}" data-tab="health"><i class="bi bi-heart-pulse"></i> Health analysis</button></li>
+<li class="nav-item"><button class="nav-link {% if tab == 'assistant' %}active{% endif %}" data-tab="assistant"><i class="bi bi-robot"></i> Assistant</button></li></ul></div>
+
+<section id="tab-health" {% if caps.retrain_model %}data-can-retrain="1"{% endif %} class="{% if tab != 'health' %}d-none{% endif %}">
+  <div class="row g-3">
+    <div class="col-xl-8"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-cpu"></i><h6>Summary</h6><span class="ms-auto pill" id="hHead">—</span></div>
+      <div class="card-b"><p id="hText" class="mb-3">Loading…</p><div id="hSteps"></div><div class="row g-2 mt-1" id="hSubs"></div></div></div></div>
+    <div class="col-xl-4"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-diagram-3"></i><h6>Model</h6></div><div class="card-b small" id="modelBox"></div></div></div>
+    <div class="col-12"><div class="sg-card"><div class="card-h"><i class="bi bi-activity"></i><h6>Anomaly score vs threshold</h6><span class="ms-auto small text-muted">score ≥ threshold ⇒ anomalous</span></div><div class="card-b" style="height:260px"><canvas id="chScore"></canvas></div></div></div>
+    <div class="col-xl-8"><div class="sg-card"><div class="card-h"><i class="bi bi-list-ul"></i><h6>Recent anomalies</h6></div><div class="table-responsive"><table class="table table-sg mb-0"><thead><tr><th>Time</th><th>Subsystem</th><th>Score</th><th>Main deviation</th></tr></thead><tbody id="histBody"><tr><td colspan="4" class="text-muted">Loading…</td></tr></tbody></table></div></div></div>
+    <div class="col-xl-4"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-bar-chart"></i><h6>Anomalies by subsystem</h6></div><div class="card-b" style="height:230px"><canvas id="chSub"></canvas></div></div></div>
+  </div>
+</section>
+
+<section id="tab-assistant" class="{% if tab != 'assistant' %}d-none{% endif %}">
+  <div class="row g-3">
+    <div class="col-xl-9"><div class="sg-card"><div class="card-h"><i class="bi bi-robot"></i><h6>SATGUARD AI ASSISTANT</h6>
+      <span class="ms-auto pill {% if llm.configured %}lvl-ok{% else %}lvl-warn{% endif %}" id="llmPill">{% if llm.configured %}LLM: {{ llm.provider }} · {{ llm.model }}{% else %}DEMO MODE (no LLM key){% endif %}</span>
+      <button class="btn btn-sm btn-ghost ms-2" id="btnClear"><i class="bi bi-trash"></i> Clear</button></div>
+      <div class="chat-box" id="chat"></div>
+      <form class="p-3 border-top d-flex gap-2" style="border-color:var(--border)!important" id="chatForm"><input class="form-control" id="chatInput" maxlength="1000" placeholder="Ask about health, alerts, anomalies, passes, commands…" autocomplete="off"><button class="btn btn-primary" id="chatSend"><i class="bi bi-send"></i></button></form></div></div>
+    <div class="col-xl-3"><div class="sg-card"><div class="card-h"><i class="bi bi-lightbulb"></i><h6>Try asking</h6></div><div class="card-b d-grid gap-2">
+      <button class="btn btn-ghost btn-sm text-start sg-q">Summarize the current state of the selected satellite</button>
+      <button class="btn btn-ghost btn-sm text-start sg-q">Why was the last anomaly detected?</button>
+      <button class="btn btn-ghost btn-sm text-start sg-q">Which alerts are open?</button>
+      <button class="btn btn-ghost btn-sm text-start sg-q">When is the next ground station pass?</button>
+      <button class="btn btn-ghost btn-sm text-start sg-q">What should I do about the current fault?</button></div>
+      <div class="card-b small text-muted border-top" style="border-color:var(--border)!important">Answers use live simulated data. In demo mode they come from a rule-based responder, not a language model; configure <code>LLM_API_KEY</code> on the server to enable the LLM.</div></div></div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}{{ model|json_script:"ai-model" }}<script src="{% static 'js/ai.js' %}"></script>{% endblock %}

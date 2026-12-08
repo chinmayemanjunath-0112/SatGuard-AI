@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load static %}{% block title %}Mission Dashboard{% endblock %}
+{% block content %}
+<div class="page-title"><div><h1>Mission Dashboard</h1><div class="sub"><span class="live-dot"></span> Fleet status computed from the database · refreshes automatically</div></div>
+  <div class="d-flex gap-2"><a class="btn btn-ghost" href="{% url 'telemetry:monitoring' %}"><i class="bi bi-activity"></i> Live telemetry</a><a class="btn btn-ghost" href="{% url 'orbit:view' %}"><i class="bi bi-globe2"></i> Orbit view</a></div></div>
+<div class="row g-3 mb-3" id="statRow">
+  <div class="col-6 col-md-3 col-xl"><div class="sg-card stat c-blue"><i class="bi bi-satellite ic"></i><div class="l">Total satellites</div><div class="v" id="st-total">{{ stats.total }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl"><div class="sg-card stat c-green"><i class="bi bi-check2-circle ic"></i><div class="l">Active</div><div class="v" id="st-active">{{ stats.active }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl"><div class="sg-card stat c-cyan"><i class="bi bi-pause-circle ic"></i><div class="l">Standby</div><div class="v" id="st-standby">{{ stats.standby }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl"><div class="sg-card stat c-yellow"><i class="bi bi-exclamation-triangle ic"></i><div class="l">With warnings</div><div class="v" id="st-warning">{{ stats.warning }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl"><div class="sg-card stat c-grey"><i class="bi bi-power ic"></i><div class="l">Offline</div><div class="v" id="st-offline">{{ stats.offline }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl"><div class="sg-card stat c-purple"><i class="bi bi-heart-pulse ic"></i><div class="l">Fleet health</div><div class="v" id="st-fleet_health">{% if stats.fleet_health is not None %}{{ stats.fleet_health|floatformat:0 }}%{% else %}—{% endif %}</div></div></div>
+  <div class="col-6 col-md-3 col-xl"><div class="sg-card stat c-blue"><i class="bi bi-flag ic"></i><div class="l">Active missions</div><div class="v" id="st-active_missions">{{ stats.active_missions }}</div></div></div>
+  <div class="col-6 col-md-3 col-xl"><div class="sg-card stat c-red"><i class="bi bi-bell ic"></i><div class="l">Active alerts</div><div class="v" id="st-active_alerts">{{ stats.active_alerts }}</div></div></div>
+</div>
+
+<div class="d-flex flex-wrap gap-3 small text-muted mb-2">
+  <span><span class="legend-dot" style="background:var(--green)"></span>Normal</span><span><span class="legend-dot" style="background:var(--cyan)"></span>Standby</span>
+  <span><span class="legend-dot" style="background:var(--yellow)"></span>Warning</span><span><span class="legend-dot" style="background:var(--orange)"></span>Critical warning</span>
+  <span><span class="legend-dot" style="background:var(--red)"></span>Critical</span><span><span class="legend-dot" style="background:var(--grey)"></span>Offline</span></div>
+<div class="row g-3 mb-3" id="satCards"></div>
+
+<div class="row g-3 mb-3">
+  <div class="col-xl-6"><div class="sg-card"><div class="card-h"><i class="bi bi-battery-half"></i><h6>Battery level — all satellites (live)</h6></div><div class="card-b"><div class="chart-box"><canvas id="chBattery"></canvas></div></div></div></div>
+  <div class="col-xl-3 col-md-6"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-heart-pulse"></i><h6>Health score</h6></div><div class="card-b"><div class="chart-box"><canvas id="chHealth"></canvas></div></div></div></div>
+  <div class="col-xl-3 col-md-6"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-cpu"></i><h6>Recent ML anomalies</h6><a class="ms-auto small" href="{% url 'ai:analysis' %}">Analysis →</a></div><div id="anomList" class="card-b small"></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-4 col-md-6"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-bell"></i><h6>Active alerts</h6><a class="ms-auto small" href="{% url 'alerts:list' %}">All alerts →</a></div><div id="alertList"></div></div></div>
+  <div class="col-xl-4 col-md-6"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-terminal"></i><h6>Recent commands</h6><a class="ms-auto small" href="{% url 'commands:center' %}">Command center →</a></div><div id="cmdList"></div></div></div>
+  <div class="col-xl-4"><div class="sg-card h-100"><div class="card-h"><i class="bi bi-journal-richtext"></i><h6>Mission activity</h6><a class="ms-auto small" href="{% url 'missions:list' %}">Missions →</a></div><div id="missionList"></div></div></div>
+</div>
+{{ initial|json_script:"initialData" }}
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Delete user{% endblock %}
+{% block content %}<div class="sg-card" style="max-width:560px"><div class="card-b"><h5>Delete user “{{ target.username }}”?</h5><p class="text-muted">This removes the account. Their commands and alerts remain but lose the operator link.</p>
+<form method="post">{% csrf_token %}<button class="btn btn-danger">Delete</button> <a class="btn btn-ghost" href="{% url 'user_list' %}">Cancel</a></form></div></div>{% endblock %}

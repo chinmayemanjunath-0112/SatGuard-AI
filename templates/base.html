@@ -1,0 +1,101 @@
+{% load static satguard %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}SatGuard AI{% endblock %} · SatGuard AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%2322d3ee'/><circle cx='50' cy='50' r='20' fill='%23050505'/></svg>">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/satguard.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body data-tick-url="{% url 'telemetry:api_tick' %}" data-alerts-url="{% url 'alerts:api_summary' %}"
+      data-sat="{{ selected_satellite.satellite_id|default:'' }}" data-sim-running="{{ sim_state.is_running|yesno:'1,0' }}"
+      data-mongo-ok="{{ mongo_status.ok|yesno:'1,0' }}">
+{% with ns=request.resolver_match.namespace url=request.resolver_match.url_name %}
+<aside class="sg-sidebar" id="sidebar">
+  <a class="sg-brand" href="{% url 'dashboard:home' %}">
+    <span class="logo"><i class="bi bi-globe-americas"></i></span>
+    <span><b>SATGUARD AI</b><small>Mission Control</small></span>
+  </a>
+  <nav class="sg-nav">
+    <div class="label">Operations</div>
+    <a href="{% url 'dashboard:home' %}" class="{% if ns == 'dashboard' %}active{% endif %}"><i class="bi bi-speedometer2"></i> Mission Dashboard</a>
+    <a href="{% url 'telemetry:monitoring' %}" class="{% if ns == 'telemetry' %}active{% endif %}"><i class="bi bi-activity"></i> Satellite Monitoring</a>
+    <a href="{% url 'orbit:view' %}" class="{% if ns == 'orbit' %}active{% endif %}"><i class="bi bi-globe2"></i> Orbit Visualization</a>
+    <a href="{% url 'ai:analysis' %}" class="{% if ns == 'ai' %}active{% endif %}"><i class="bi bi-cpu"></i> AI Health Analysis</a>
+    <a href="{% url 'commands:center' %}" class="{% if ns == 'commands' %}active{% endif %}"><i class="bi bi-terminal"></i> Command Center</a>
+    <a href="{% url 'ground_station:overview' %}" class="{% if ns == 'ground_station' %}active{% endif %}"><i class="bi bi-broadcast-pin"></i> Ground Station</a>
+    <a href="{% url 'digital_twin:view' %}" class="{% if ns == 'digital_twin' %}active{% endif %}"><i class="bi bi-diagram-3"></i> Digital Twin</a>
+    <a href="{% url 'alerts:list' %}" class="{% if ns == 'alerts' %}active{% endif %}"><i class="bi bi-bell"></i> Alerts <span class="badge-count" id="sideAlertCount" {% if not open_alert_count %}hidden{% endif %}>{{ open_alert_count }}</span></a>
+    <div class="label">Management</div>
+    <a href="{% url 'missions:list' %}" class="{% if ns == 'missions' %}active{% endif %}"><i class="bi bi-journal-richtext"></i> Mission Reports</a>
+    {% if caps.manage_users %}<a href="{% url 'user_list' %}" class="{% if url == 'user_list' or url == 'user_create' or url == 'user_update' or url == 'activity_log' %}active{% endif %}"><i class="bi bi-people"></i> User Management</a>{% endif %}
+    <a href="{% url 'satellites:settings' %}" class="{% if ns == 'satellites' %}active{% endif %}"><i class="bi bi-sliders"></i> Settings</a>
+  </nav>
+  <div class="sg-side-foot"><i class="bi bi-shield-check"></i> Role: <b class="text-white">{{ user_role|title }}</b><br>All data is <b>simulated</b>.</div>
+</aside>
+
+<div class="sg-main">
+  <header class="sg-top">
+    <button class="btn btn-ghost d-lg-none" id="sidebarToggle" aria-label="Menu"><i class="bi bi-list"></i></button>
+    <div class="sg-clock d-none d-md-block"><div class="t" id="utcClock">--:--:-- UTC</div><div class="d" id="utcDate">&nbsp;</div></div>
+    <form method="post" action="{% url 'satellites:select' %}" class="ms-lg-2" id="satForm">
+      {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text bg-transparent border-secondary-subtle text-info"><i class="bi bi-satellite"></i></span>
+        <select class="form-select form-select-sm" name="satellite" onchange="this.form.submit()" aria-label="Select satellite" style="min-width:210px">
+          {% for s in all_satellites %}<option value="{{ s.pk }}" {% if s.pk == selected_satellite.pk %}selected{% endif %}>{{ s.satellite_id }} · {{ s.name }}{% if s.status == 'OFFLINE' %} (offline){% endif %}</option>{% empty %}<option>No satellites</option>{% endfor %}
+        </select>
+      </div>
+    </form>
+    <form method="get" action="{% url 'dashboard:search' %}" class="flex-grow-1 d-none d-md-block" style="max-width:340px">
+      <div class="input-group input-group-sm"><span class="input-group-text bg-transparent border-secondary-subtle text-secondary"><i class="bi bi-search"></i></span>
+        <input class="form-control form-control-sm" name="q" placeholder="Search satellites, missions, alerts, commands…" value="{{ request.GET.q }}"></div>
+    </form>
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <span class="pill conn {% if not mongo_status.ok %}down{% elif not sim_state.is_running %}paused{% endif %}" id="connPill" title="{{ mongo_status.message }}">
+        <span class="dot pulse"></span><span id="connText">{% if not mongo_status.ok %}DB offline{% elif sim_state.is_running %}Live · {{ sim_state.speed|floatformat:0 }}x{% else %}Sim paused{% endif %}</span></span>
+      <div class="dropdown">
+        <button class="btn btn-ghost position-relative" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Notifications"><i class="bi bi-bell"></i>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge" {% if not open_alert_count %}hidden{% endif %}>{{ open_alert_count }}</span></button>
+        <div class="dropdown-menu dropdown-menu-end p-2" style="width:360px">
+          <div class="d-flex justify-content-between align-items-center px-2 pb-2"><b>Active alerts</b><a href="{% url 'alerts:list' %}?status=ACTIVE" class="small">View all</a></div>
+          <div id="notifList"><div class="empty small">Loading…</div></div>
+        </div>
+      </div>
+      <div class="dropdown">
+        <button class="btn btn-ghost d-flex align-items-center gap-2" data-bs-toggle="dropdown"><i class="bi bi-person-circle"></i><span class="d-none d-lg-inline">{{ user.get_username }}</span></button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li class="px-3 py-2 small text-muted">{{ user.get_full_name|default:user.get_username }}<br>{{ user_role|title }}</li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i>My profile</a></li>
+          <li><a class="dropdown-item" href="{% url 'profile_edit' %}"><i class="bi bi-pencil me-2"></i>Edit profile</a></li>
+          <li><a class="dropdown-item" href="{% url 'password_change' %}"><i class="bi bi-key me-2"></i>Change password</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Sign out</button></form></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+  <div class="sim-banner"><i class="bi bi-exclamation-triangle"></i> SIMULATION — all satellites, telemetry, orbits and ground-station links are simulated. No real spacecraft is monitored or controlled.</div>
+  {% if not mongo_status.ok %}
+  <div class="alert alert-danger m-3 mb-0"><b><i class="bi bi-database-x"></i> MongoDB is unavailable.</b> Telemetry, AI analysis and chat need it. Start MongoDB or fix <code>MONGODB_URI</code> in <code>.env</code> (see README → MongoDB setup).
+    <div class="small mt-1 text-muted">{{ mongo_status.message }}</div></div>
+  {% endif %}
+  <main class="sg-content">
+    {% for m in messages %}<div class="alert alert-{{ m.tags|default:'info' }} alert-dismissible fade show" role="alert">{{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="sg-footer">SatGuard AI · simulated satellite ground segment · academic project · orbits are idealised Kepler models, not real tracking data.</footer>
+</div>
+{% endwith %}
+<div class="toast-wrap" id="toasts"></div>
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'vendor/chart/chart.umd.js' %}"></script>
+<script src="{% static 'js/base.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
